@@ -73,7 +73,9 @@ struct Project: Codable, Identifiable, Equatable {
     var totals: MeasureCounts?
     var lastUpdated: String?
 
-    static func == (lhs: Project, rhs: Project) -> Bool { lhs.id == rhs.id }
+    // Equality is deliberately the synthesized, all-fields version. Comparing
+    // ids only would make a project with new totals look unchanged, and
+    // observing views could skip the update.
 }
 
 struct Tag: Codable, Identifiable, Equatable {

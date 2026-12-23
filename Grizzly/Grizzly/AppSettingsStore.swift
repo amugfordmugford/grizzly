@@ -39,6 +39,17 @@ final class AppSettingsStore {
         self.isDemoMode = UserDefaults.standard.bool(forKey: Self.demoModeKey)
     }
 
+    /// The project's page on the TrackBear website, on the same server as the
+    /// API. Nil in Demo Mode, where the sample projects don't exist online.
+    func webURL(forProjectId id: Int) -> URL? {
+        guard !isDemoMode, let baseURL,
+              var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { return nil }
+        components.path = "/projects/\(id)"
+        components.query = nil
+        components.fragment = nil
+        return components.url
+    }
+
     func makeClient() -> TrackBearAPIClient? {
         guard let baseURL else { return nil }
         return TrackBearAPIClient(baseURL: baseURL, token: apiToken)

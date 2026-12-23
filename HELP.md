@@ -38,8 +38,13 @@ Tap **Log Progress** to submit — successful logs get a little confetti celebra
 Lists all your TrackBear projects with a quick summary of total progress per measure (words, pages, etc. logged so far).
 
 Tap a project to see:
+- A graph of your running total over time (if you track more than one measure, choose which to show)
 - A full totals breakdown
 - Its complete entry history, with swipe-to-delete for corrections
+
+Two buttons at the top right:
+- **Log Progress** (pencil) — log to this project without leaving the screen.
+- **Open in TrackBear** (compass) — open the project on the TrackBear website. Not shown in the demo.
 
 Pull down to refresh.
 

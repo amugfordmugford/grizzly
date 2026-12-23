@@ -54,7 +54,7 @@ struct HistoryView: View {
             await dataStore.refreshTallies(using: settings)
         }
         .task {
-            if dataStore.tallies.isEmpty {
+            if !dataStore.hasLoadedTallies {
                 await dataStore.refreshTallies(using: settings)
             }
         }

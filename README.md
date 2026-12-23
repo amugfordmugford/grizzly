@@ -5,7 +5,7 @@ A small iOS app for logging your writing progress straight to [TrackBear](https:
 ## Features
 
 - **Log Progress** — pick a project, choose a measure (words, time, pages, chapters, scenes, lines), enter a count, and submit. Supports both "add to total" and "set as new total" updates. Logging a session fires a small confetti celebration.
-- **Projects** — see your TrackBear projects as cards with running totals; tap one for a full totals breakdown and its complete entry history.
+- **Projects** — see your TrackBear projects as cards with running totals; tap one for a progress graph, a full totals breakdown, and its complete entry history. Log to that project or open it on the TrackBear website from the same screen.
 - **History** — everything you've logged, grouped into Today / Yesterday / This Week / Earlier, with swipe-to-delete.
 - **Leaderboards** — view boards you're part of, join a new one by code, and see a leaderboard's cumulative-progress chart (scrollable, full-screen in landscape) and ranked standings.
 - **Reminders** — toggle a daily local notification ("This is a gentle reminder to write today!") and pick the time it fires.
@@ -34,7 +34,7 @@ Grizzly/
   Models/                   Codable types matching the TrackBear API
   Networking/               URLSession-based API client + Keychain wrapper
   Views/
-    LogProgressView, ProjectsView, ProjectDetailView, HistoryView
+    LogProgressView, ProjectsView, ProjectDetailView, ProjectProgressChart, HistoryView
     LeaderboardsView, LeaderboardDetailView, LeaderboardChartView, JoinLeaderboardView
     SettingsView, ReminderView, ConfettiView, ViewModifiers (shared styling: glass cards,
     accent-edge cards, the warm background wash, stat numbers, color palette)

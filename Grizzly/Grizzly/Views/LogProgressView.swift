@@ -3,9 +3,15 @@ import SwiftUI
 struct LogProgressView: View {
     @Environment(AppSettingsStore.self) private var settings
     @Environment(WritingDataStore.self) private var dataStore
+    @Environment(\.dismiss) private var dismiss
+
+    /// Set when the form is shown as a sheet for one project. The project is
+    /// then fixed, and the sheet closes itself after a successful log.
+    private let fixedProject: Project?
+    private let onLogged: () async -> Void
 
     @State private var selectedProjectId: Int?
-    @State private var measure: Measure = .word
+    @State private var measure: Measure
     @State private var countText = ""
     @State private var date = Date()
     @State private var note = ""
@@ -14,20 +20,34 @@ struct LogProgressView: View {
     @State private var resultMessage: String?
     @State private var resultSucceeded = false
     @State private var confettiTrigger = 0
+    @State private var isFinished = false
     @FocusState private var focusedField: Field?
 
     private enum Field {
         case count, note
     }
 
-    private var selectedProject: Project? {
-        dataStore.projects.first { $0.id == selectedProjectId }
+    /// The Log tab: any project can be picked.
+    init() {
+        fixedProject = nil
+        onLogged = {}
+        _measure = State(initialValue: .word)
+    }
+
+    /// A sheet for logging to one project.
+    init(project: Project, measure: Measure, onLogged: @escaping () async -> Void) {
+        fixedProject = project
+        self.onLogged = onLogged
+        _selectedProjectId = State(initialValue: project.id)
+        _measure = State(initialValue: measure)
     }
 
     var body: some View {
         Form {
             Section("Project") {
-                if dataStore.projects.isEmpty {
+                if let fixedProject {
+                    Text(fixedProject.title)
+                } else if dataStore.projects.isEmpty {
                     Text("No projects found. Pull to refresh, or create one in TrackBear.")
                         .foregroundStyle(.secondary)
                 } else {
@@ -104,21 +124,31 @@ struct LogProgressView: View {
                 }
             }
         }
+        .disabled(isFinished)
         .warmBackground()
         .navigationTitle("Log Progress")
+        .navigationBarTitleDisplayMode(fixedProject == nil ? .automatic : .inline)
+        .interactiveDismissDisabled(isSubmitting)
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { focusedField = nil }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Image("AppIconGraphic")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 34, height: 34)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 1)
+            if fixedProject != nil {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                        .disabled(isSubmitting || isFinished)
+                }
+            } else {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Image("AppIconGraphic")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 34, height: 34)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 1)
+                }
             }
         }
         .task {
@@ -164,6 +194,14 @@ struct LogProgressView: View {
             countText = ""
             note = ""
             confettiTrigger += 1
+            if fixedProject != nil {
+                isFinished = true
+                focusedField = nil
+                await onLogged()
+                // Leave the confetti on screen for a moment before closing.
+                try? await Task.sleep(for: .seconds(1.2))
+                dismiss()
+            }
         case .failure(let error):
             resultSucceeded = false
             resultMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
