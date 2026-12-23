@@ -21,6 +21,10 @@ No account yet, or just want to look around first? Tap **Try the Demo** on the s
 
 Your key is stored securely in the device Keychain — it's never sent anywhere except directly to TrackBear.
 
+## Daily Word Goal
+
+The first time you use Grizzly, it asks how many words you'd like to write each day. Tap **Not Now** to skip it; you won't be asked again. You can set or change your goal at any time in **More > Settings**.
+
 ## Log
 
 The **Log** tab is for quickly recording a writing session:

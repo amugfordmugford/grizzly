@@ -155,7 +155,7 @@ struct SettingsView: View {
 
     /// Digits only, up to six; empty means no goal.
     private func saveGoal() {
-        let digits = String(goalText.filter { ("0"..."9").contains($0) }.prefix(6))
+        let digits = goalText.goalDigits
         if digits != goalText {
             goalText = digits
         }

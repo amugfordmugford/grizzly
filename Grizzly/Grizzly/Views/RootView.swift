@@ -20,6 +20,8 @@ private struct MainTabView: View {
     @Environment(AppSettingsStore.self) private var settings
     @Environment(\.scenePhase) private var scenePhase
     @State private var dataStore = WritingDataStore()
+    @AppStorage("has-asked-for-daily-goal") private var hasAskedForGoal = false
+    @State private var isAskingForGoal = false
 
     private struct WidgetTrigger: Equatable {
         let source: AppSettingsStore.DataSource
@@ -63,6 +65,17 @@ private struct MainTabView: View {
             // Each time the app opens, pick up words logged elsewhere.
             guard scenePhase == .active else { return }
             await dataStore.updateWidget(using: settings)
+        }
+        .onAppear {
+            // Once only, and not for someone who already has a goal.
+            if !hasAskedForGoal && WidgetStore.dailyWordGoal == 0 {
+                isAskingForGoal = true
+            }
+        }
+        .sheet(isPresented: $isAskingForGoal) {
+            hasAskedForGoal = true
+        } content: {
+            DailyGoalPromptView()
         }
     }
 
