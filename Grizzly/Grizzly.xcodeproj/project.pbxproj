@@ -8,17 +8,66 @@
 
 /* Begin PBXBuildFile section */
 		676A369E909C162B90383D28 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 32D6AC9DBF947B068C1BCE22 /* SwiftUI.framework */; };
+		A1C0DE000000000000000002 /* GrizzlyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1C0DE000000000000000001 /* GrizzlyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A1C0DE000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0D19E03EAEF946B0F552FF7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1C0DE00000000000000000A;
+			remoteInfo = GrizzlyWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A1C0DE000000000000000005 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1C0DE000000000000000002 /* GrizzlyWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		32D6AC9DBF947B068C1BCE22 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		7692DB65E1EA52A7D095DA46 /* Grizzly.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Grizzly.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1C0DE000000000000000001 /* GrizzlyWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GrizzlyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A1C0DE000000000000000008 /* Exceptions for "GrizzlyWidget" folder in "GrizzlyWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A1C0DE00000000000000000A /* GrizzlyWidget */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		234D22BEBC24EC52F1FE45B3 /* Grizzly */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Grizzly;
+			sourceTree = "<group>";
+		};
+		A1C0DE000000000000000006 /* GrizzlyWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A1C0DE000000000000000008 /* Exceptions for "GrizzlyWidget" folder in "GrizzlyWidget" target */,
+			);
+			path = GrizzlyWidget;
+			sourceTree = "<group>";
+		};
+		A1C0DE000000000000000007 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -29,6 +78,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				676A369E909C162B90383D28 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C0DE000000000000000009 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -47,6 +103,8 @@
 			isa = PBXGroup;
 			children = (
 				234D22BEBC24EC52F1FE45B3 /* Grizzly */,
+				A1C0DE000000000000000006 /* GrizzlyWidget */,
+				A1C0DE000000000000000007 /* Shared */,
 				042B1B1B8D28EAD49E483A06 /* Frameworks */,
 				DFDE4BDA6D6C973B0D4B957E /* Products */,
 			);
@@ -56,6 +114,7 @@
 			isa = PBXGroup;
 			children = (
 				7692DB65E1EA52A7D095DA46 /* Grizzly.app */,
+				A1C0DE000000000000000001 /* GrizzlyWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,13 +129,16 @@
 				8B2EFD7CEBE898130F59DCCF /* Sources */,
 				13FBB13E30C051CA37EFC26F /* Frameworks */,
 				9887E5836A0E4139F84916FD /* Resources */,
+				A1C0DE000000000000000005 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A1C0DE000000000000000004 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				234D22BEBC24EC52F1FE45B3 /* Grizzly */,
+				A1C0DE000000000000000007 /* Shared */,
 			);
 			name = Grizzly;
 			packageProductDependencies = (
@@ -84,6 +146,29 @@
 			productName = Grizzly;
 			productReference = 7692DB65E1EA52A7D095DA46 /* Grizzly.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A1C0DE00000000000000000A /* GrizzlyWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1C0DE00000000000000000F /* Build configuration list for PBXNativeTarget "GrizzlyWidget" */;
+			buildPhases = (
+				A1C0DE00000000000000000C /* Sources */,
+				A1C0DE000000000000000009 /* Frameworks */,
+				A1C0DE00000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1C0DE000000000000000006 /* GrizzlyWidget */,
+				A1C0DE000000000000000007 /* Shared */,
+			);
+			name = GrizzlyWidget;
+			packageProductDependencies = (
+			);
+			productName = GrizzlyWidget;
+			productReference = A1C0DE000000000000000001 /* GrizzlyWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -96,6 +181,9 @@
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					6022538EB3B219B6186C5850 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					A1C0DE00000000000000000A = {
 						CreatedOnToolsVersion = 16.4;
 					};
 				};
@@ -115,12 +203,20 @@
 			projectRoot = "";
 			targets = (
 				6022538EB3B219B6186C5850 /* Grizzly */,
+				A1C0DE00000000000000000A /* GrizzlyWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		9887E5836A0E4139F84916FD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C0DE00000000000000000B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -137,7 +233,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1C0DE00000000000000000C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1C0DE000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1C0DE00000000000000000A /* GrizzlyWidget */;
+			targetProxy = A1C0DE000000000000000003 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		09A498F22E8BF447799D3C12 /* Debug */ = {
@@ -145,8 +256,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Grizzly/Grizzly.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				DEVELOPMENT_TEAM = 8342T4M7FQ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -159,7 +271,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = ToastPhysics.Grizzly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -176,8 +288,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Grizzly/Grizzly.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
+				CURRENT_PROJECT_VERSION = 25;
 				DEVELOPMENT_TEAM = 8342T4M7FQ;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -190,7 +303,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = ToastPhysics.Grizzly;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -325,6 +438,62 @@
 			};
 			name = Debug;
 		};
+		A1C0DE00000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = GrizzlyWidget/GrizzlyWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 25;
+				DEVELOPMENT_TEAM = 8342T4M7FQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GrizzlyWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Grizzly;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = ToastPhysics.Grizzly.GrizzlyWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1C0DE00000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = GrizzlyWidget/GrizzlyWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 25;
+				DEVELOPMENT_TEAM = 8342T4M7FQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GrizzlyWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Grizzly;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = ToastPhysics.Grizzly.GrizzlyWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -342,6 +511,15 @@
 			buildConfigurations = (
 				E2E4A80DBA71F9ED84B849F2 /* Debug */,
 				B89FE867F113FDF679632727 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1C0DE00000000000000000F /* Build configuration list for PBXNativeTarget "GrizzlyWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1C0DE00000000000000000D /* Debug */,
+				A1C0DE00000000000000000E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

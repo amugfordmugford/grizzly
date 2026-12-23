@@ -4,6 +4,9 @@ struct SettingsView: View {
     @Environment(AppSettingsStore.self) private var settings
     var isOnboarding = false
 
+    @AppStorage(WidgetStore.dailyWordGoalKey, store: WidgetStore.defaults) private var dailyWordGoal = 0
+    @FocusState private var isGoalFocused: Bool
+
     @State private var tokenText = ""
     @State private var isTesting = false
     @State private var testResultMessage: String?
@@ -30,6 +33,21 @@ struct SettingsView: View {
                         settings.isDemoMode = false
                         tokenText = settings.apiToken
                     }
+                }
+            }
+
+            if !isOnboarding {
+                Section {
+                    LabeledContent("Words per day") {
+                        TextField("Not set", text: goalText)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                            .focused($isGoalFocused)
+                    }
+                } header: {
+                    Text("Daily Word Goal")
+                } footer: {
+                    Text("Used by the Words Today widget. To add it, touch and hold your Lock Screen, tap Customize, and choose Grizzly.")
                 }
             }
 
@@ -112,9 +130,29 @@ struct SettingsView: View {
         }
         .warmBackground()
         .navigationTitle("Settings")
+        .toolbar {
+            // The number pad has no return key.
+            ToolbarItemGroup(placement: .keyboard) {
+                if isGoalFocused {
+                    Spacer()
+                    Button("Done") { isGoalFocused = false }
+                }
+            }
+        }
+        .onChange(of: dailyWordGoal) {
+            WidgetStore.reloadWidgets()
+        }
         .onAppear {
             tokenText = settings.apiToken
         }
+    }
+
+    /// Digits only, up to six; empty means no goal.
+    private var goalText: Binding<String> {
+        Binding(
+            get: { dailyWordGoal > 0 ? String(dailyWordGoal) : "" },
+            set: { dailyWordGoal = Int($0.filter(\.isNumber).prefix(6)) ?? 0 }
+        )
     }
 
     private func testAndSave() async {

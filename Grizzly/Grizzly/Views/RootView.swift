@@ -18,7 +18,13 @@ struct RootView: View {
 /// leaving the demo without a token discards everything that was loaded.
 private struct MainTabView: View {
     @Environment(AppSettingsStore.self) private var settings
+    @Environment(\.scenePhase) private var scenePhase
     @State private var dataStore = WritingDataStore()
+
+    private struct WidgetTrigger: Equatable {
+        let source: AppSettingsStore.DataSource
+        let isActive: Bool
+    }
 
     var body: some View {
         TabView {
@@ -51,6 +57,12 @@ private struct MainTabView: View {
             // A new store, rather than a cleared one, so a request still in
             // flight for the old account can't write into the new one's data.
             dataStore = WritingDataStore()
+            WidgetStore.clearWords()
+        }
+        .task(id: WidgetTrigger(source: settings.dataSource, isActive: scenePhase == .active)) {
+            // Each time the app opens, pick up words logged elsewhere.
+            guard scenePhase == .active else { return }
+            await dataStore.updateWidget(using: settings)
         }
     }
 

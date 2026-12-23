@@ -16,6 +16,8 @@ final class WritingDataStore {
     /// entry in the cache, which would then pass for the whole list.
     private(set) var hasLoadedTallies = false
     var lastError: String?
+    /// Counts widget updates, so a slow one can't overwrite a newer one.
+    @ObservationIgnored private var latestWidgetUpdate = 0
 
     func refreshProjects(using settings: AppSettingsStore) async {
         if settings.isDemoMode {
@@ -74,6 +76,7 @@ final class WritingDataStore {
             let created = makeDemoTally(from: request)
             tallies.insert(created, at: 0)
             adjustDemoTotal(workId: created.workId, measure: created.measure, by: created.count)
+            await updateWidget(using: settings)
             return .success(created)
         }
         guard let client = settings.makeClient() else {
@@ -83,6 +86,7 @@ final class WritingDataStore {
             let created = try await client.createTally(request)
             tallies.insert(created, at: 0)
             await refreshProjects(using: settings)
+            await updateWidget(using: settings)
             return .success(created)
         } catch {
             return .failure(error)
@@ -97,12 +101,38 @@ final class WritingDataStore {
             guard tallies.contains(where: { $0.id == tally.id }) else { return }
             tallies.removeAll { $0.id == tally.id }
             adjustDemoTotal(workId: tally.workId, measure: tally.measure, by: -tally.count)
+            await updateWidget(using: settings)
             return
         }
         guard let client = settings.makeClient() else { throw TrackBearError.notConfigured }
         try await client.deleteTally(id: tally.id)
         tallies.removeAll { $0.id == tally.id }
         await refreshProjects(using: settings)
+        await updateWidget(using: settings)
+    }
+
+    /// Gives the Lock Screen widget the past week's word counts. Failures are
+    /// silent: the widget keeps its last numbers and the next update fixes it.
+    func updateWidget(using settings: AppSettingsStore) async {
+        latestWidgetUpdate += 1
+        let thisUpdate = latestWidgetUpdate
+        let source = settings.dataSource
+
+        let recent: [Tally]
+        if settings.isDemoMode {
+            if !hasLoadedTallies {
+                await refreshTallies(using: settings)
+            }
+            recent = tallies.filter { $0.measure == .word }
+        } else {
+            let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+            guard let client = settings.makeClient(),
+                  let fetched = try? await client.listWordTallies(since: WidgetStore.dayKey(for: weekAgo)) else { return }
+            recent = fetched
+        }
+        // Skip if a newer update has started or the account has changed.
+        guard thisUpdate == latestWidgetUpdate, source == settings.dataSource else { return }
+        WidgetStore.save(wordsByDay: Dictionary(recent.map { ($0.date, $0.count) }, uniquingKeysWith: +))
     }
 
     func deleteTally(_ tally: Tally, using settings: AppSettingsStore) async {

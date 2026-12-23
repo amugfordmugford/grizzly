@@ -75,10 +75,21 @@ Get a daily nudge to write.
 - Every day at that time you'll get a notification: *"This is a gentle reminder to write today!"*
 - If you change your mind about permissions later, Grizzly will show a button to jump straight to its notification settings.
 
+## Lock Screen Widget
+
+See today's words on your Lock Screen, as a gauge that fills up as you near your daily goal.
+
+1. In Grizzly, go to **More > Settings** and enter a **Daily Word Goal**. Without one, the widget shows only your word count.
+2. Touch and hold your Lock Screen, then tap **Customize** and choose the Lock Screen.
+3. Tap the widget area, choose **Grizzly**, and add **Words Today**.
+
+The count starts over at midnight. Words you log on the TrackBear website appear the next time you open Grizzly.
+
 ## Settings
 
 Find this under **More**.
 
+- Set your **Daily Word Goal** for the Lock Screen widget.
 - Update or replace your API key here at any time.
 - **Sign Out** removes your key from this device (you'll need to paste it back in to reconnect).
 

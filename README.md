@@ -9,6 +9,7 @@ A small iOS app for logging your writing progress straight to [TrackBear](https:
 - **History** (under More) — everything you've logged, grouped into Today / Yesterday / This Week / Earlier, with swipe-to-delete.
 - **Leaderboards** — view boards you're part of, join a new one by code, and see a leaderboard's cumulative-progress chart (scrollable, full-screen in landscape) and ranked standings.
 - **Reminders** (under More) — toggle a daily local notification ("This is a gentle reminder to write today!") and pick the time it fires.
+- **Lock Screen widget** — today's words as a gauge against your daily goal (set in Settings). It resets at midnight and updates when Grizzly is opened or you log or delete an entry.
 - **Settings** (under More) — paste in your TrackBear API token (stored in the Keychain, never in plain text), test the connection, and sign out. Includes step-by-step instructions for getting a token.
 - **Demo Mode** — explore the whole app with sample data, no TrackBear account or token required (also what App Review uses).
 
@@ -39,6 +40,8 @@ Grizzly/
     MoreView, SettingsView, ReminderView, ConfettiView, ViewModifiers (shared styling: glass cards,
     accent-edge cards, the warm background wash, stat numbers, color palette)
 ```
+
+The project has two targets. `Grizzly/GrizzlyWidget/` is the widget extension, and `Grizzly/Shared/` holds code compiled into both. They share data through the App Group `group.ToastPhysics.Grizzly`: recent word counts and the daily goal, never the API token.
 
 ## API notes
 
