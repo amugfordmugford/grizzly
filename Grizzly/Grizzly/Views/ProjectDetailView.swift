@@ -12,6 +12,8 @@ struct ProjectDetailView: View {
     @State private var isLogging = false
     @State private var isLoading = false
     @State private var lastError: String?
+    /// Counts loads and deletions, so a slow load can't overwrite newer entries.
+    @State private var latestLoad = 0
 
     init(project: Project) {
         initialProject = project
@@ -136,6 +138,10 @@ struct ProjectDetailView: View {
         .task {
             await load()
         }
+        .onReturnToForeground {
+            // The totals come from the shared store, which refreshes itself.
+            await load(quietly: true)
+        }
         .overlay {
             if isLoading && tallies.isEmpty {
                 ProgressView()
@@ -182,7 +188,9 @@ struct ProjectDetailView: View {
         )
     }
 
-    private func load() async {
+    /// A quiet load leaves the last results on screen if it fails, instead of
+    /// showing an error.
+    private func load(quietly: Bool = false) async {
         if settings.isDemoMode {
             if !dataStore.hasLoadedTallies {
                 await dataStore.refreshTallies(using: settings)
@@ -196,12 +204,16 @@ struct ProjectDetailView: View {
             lastError = TrackBearError.notConfigured.errorDescription
             return
         }
-        isLoading = true
-        defer { isLoading = false }
+        latestLoad += 1
+        let thisLoad = latestLoad
+        if !quietly { isLoading = true }
+        defer { if !quietly { isLoading = false } }
         do {
-            tallies = try await client.listTallies(workId: project.id)
-                .sorted { $0.date > $1.date }
+            let fetched = try await client.listTallies(workId: project.id)
+            guard thisLoad == latestLoad else { return }
+            tallies = fetched.sorted { $0.date > $1.date }
         } catch {
+            guard !quietly else { return }
             lastError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }
@@ -209,10 +221,14 @@ struct ProjectDetailView: View {
     private func delete(at offsets: IndexSet) {
         let toDelete = offsets.map { tallies[$0] }
         tallies.remove(atOffsets: offsets)
+        latestLoad += 1
         Task {
             do {
                 for tally in toDelete {
                     try await dataStore.removeTally(tally, using: settings)
+                    // A load during the deletion may have brought it back.
+                    latestLoad += 1
+                    tallies.removeAll { $0.id == tally.id }
                 }
             } catch {
                 // Put back anything TrackBear didn't delete, then say why.

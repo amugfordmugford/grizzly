@@ -22,6 +22,9 @@ struct LeaderboardDetailView: View {
         .task {
             await load()
         }
+        .onReturnToForeground {
+            await load(quietly: true)
+        }
         .overlay {
             if isLoading && participants.isEmpty {
                 ProgressView()
@@ -188,7 +191,9 @@ struct LeaderboardDetailView: View {
         return "\(participant.progressCount) \(measure.unitHint)"
     }
 
-    private func load() async {
+    /// A quiet load leaves the last results on screen if it fails, instead of
+    /// showing an error.
+    private func load(quietly: Bool = false) async {
         if settings.isDemoMode {
             withAnimation { participants = DemoData.participants(forBoardUUID: board.uuid) }
             return
@@ -197,12 +202,13 @@ struct LeaderboardDetailView: View {
             lastError = TrackBearError.notConfigured.errorDescription
             return
         }
-        isLoading = true
-        defer { isLoading = false }
+        if !quietly { isLoading = true }
+        defer { if !quietly { isLoading = false } }
         do {
             let fetched = try await client.listLeaderboardParticipants(uuid: board.uuid)
             withAnimation { participants = fetched }
         } catch {
+            guard !quietly else { return }
             lastError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }

@@ -50,7 +50,7 @@ Two buttons at the top right:
 - **Log Progress** (pencil) — log to this project without leaving the screen.
 - **Open in TrackBear** (compass) — open the project on the TrackBear website. Not shown in the demo.
 
-Pull down to refresh.
+Grizzly refreshes when you come back to it from another app. You can also pull down to refresh.
 
 ## History
 

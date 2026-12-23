@@ -18,6 +18,30 @@ extension View {
     func warmBackground() -> some View {
         modifier(WarmBackgroundModifier())
     }
+
+    /// Runs an action when the app comes back from the background. Brief
+    /// interruptions, such as opening Control Center, don't count.
+    func onReturnToForeground(perform action: @escaping @MainActor () async -> Void) -> some View {
+        modifier(ReturnToForegroundModifier(action: action))
+    }
+}
+
+private struct ReturnToForegroundModifier: ViewModifier {
+    let action: @MainActor () async -> Void
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var wasInBackground = false
+
+    func body(content: Content) -> some View {
+        content.onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                wasInBackground = true
+            } else if phase == .active, wasInBackground {
+                wasInBackground = false
+                Task { await action() }
+            }
+        }
+    }
 }
 
 private struct WarmBackgroundModifier: ViewModifier {

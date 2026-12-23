@@ -66,6 +66,9 @@ private struct MainTabView: View {
             guard scenePhase == .active else { return }
             await dataStore.updateWidget(using: settings)
         }
+        .onReturnToForeground {
+            await dataStore.refreshAfterReturning(using: settings)
+        }
         .onAppear {
             // Once only, and not for someone who already has a goal.
             if !hasAskedForGoal && WidgetStore.dailyWordGoal == 0 {

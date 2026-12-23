@@ -15,9 +15,31 @@ final class WritingDataStore {
     /// isn't enough: logging an entry before History has loaded puts a single
     /// entry in the cache, which would then pass for the whole list.
     private(set) var hasLoadedTallies = false
+    private(set) var hasLoadedLeaderboards = false
     var lastError: String?
     /// Counts widget updates, so a slow one can't overwrite a newer one.
     @ObservationIgnored private var latestWidgetUpdate = 0
+    /// Counts entries logged and deleted, so a background refresh that started
+    /// before one can't undo it on screen.
+    @ObservationIgnored private var changeCount = 0
+
+    /// Picks up changes made elsewhere, such as on the TrackBear website, when
+    /// the app comes back from the background. Failures are silent: nobody
+    /// asked for this refresh, so the last results stay on screen.
+    func refreshAfterReturning(using settings: AppSettingsStore) async {
+        guard !settings.isDemoMode, let client = settings.makeClient() else { return }
+        let changesAtStart = changeCount
+
+        if let fetched = try? await client.listProjects(), changesAtStart == changeCount {
+            projects = fetched.sorted { ($0.lastUpdated ?? "") > ($1.lastUpdated ?? "") }
+        }
+        if hasLoadedTallies, let fetched = try? await client.listTallies(), changesAtStart == changeCount {
+            tallies = fetched.sorted { $0.date > $1.date }
+        }
+        if hasLoadedLeaderboards, let fetched = try? await client.listLeaderboards() {
+            leaderboards = fetched
+        }
+    }
 
     func refreshProjects(using settings: AppSettingsStore) async {
         if settings.isDemoMode {
@@ -84,6 +106,9 @@ final class WritingDataStore {
         }
         do {
             let created = try await client.createTally(request)
+            changeCount += 1
+            // A refresh may have picked it up already.
+            tallies.removeAll { $0.id == created.id }
             tallies.insert(created, at: 0)
             await refreshProjects(using: settings)
             await updateWidget(using: settings)
@@ -106,6 +131,7 @@ final class WritingDataStore {
         }
         guard let client = settings.makeClient() else { throw TrackBearError.notConfigured }
         try await client.deleteTally(id: tally.id)
+        changeCount += 1
         tallies.removeAll { $0.id == tally.id }
         await refreshProjects(using: settings)
         await updateWidget(using: settings)
@@ -159,6 +185,7 @@ final class WritingDataStore {
         defer { isLoadingLeaderboards = false }
         do {
             leaderboards = try await client.listLeaderboards()
+            hasLoadedLeaderboards = true
             lastError = nil
         } catch {
             lastError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
