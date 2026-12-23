@@ -29,6 +29,17 @@ final class AppSettingsStore {
         isDemoMode || (!apiToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && baseURL != nil)
     }
 
+    /// Where the app's data comes from. When this changes, anything already
+    /// loaded belongs to someone else and has to be thrown away.
+    enum DataSource: Equatable {
+        case demo
+        case account(baseURL: String, token: String)
+    }
+
+    var dataSource: DataSource {
+        isDemoMode ? .demo : .account(baseURL: baseURLString, token: apiToken)
+    }
+
     var baseURL: URL? {
         URL(string: baseURLString.trimmingCharacters(in: .whitespacesAndNewlines))
     }

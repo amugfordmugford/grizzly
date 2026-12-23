@@ -134,6 +134,8 @@ struct SettingsView: View {
         do {
             try await client.pingWithToken()
             settings.apiToken = trimmedToken
+            // Connecting a real account from inside the demo leaves the demo.
+            settings.isDemoMode = false
             testSucceeded = true
             testResultMessage = "Connected."
         } catch {
