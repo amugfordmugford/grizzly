@@ -4,6 +4,14 @@ struct SettingsView: View {
     @Environment(AppSettingsStore.self) private var settings
     var isOnboarding = false
 
+    private enum Field {
+        case goal, token
+    }
+
+    @FocusState private var focusedField: Field?
+    /// What's typed in the goal field. Kept apart from the saved goal, so
+    /// saving on every digit can't interfere with typing.
+    @State private var goalText = ""
     @State private var tokenText = ""
     @State private var isTesting = false
     @State private var testResultMessage: String?
@@ -33,10 +41,26 @@ struct SettingsView: View {
                 }
             }
 
+            if !isOnboarding {
+                Section {
+                    LabeledContent("Words per day") {
+                        TextField("Not set", text: $goalText)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                            .focused($focusedField, equals: .goal)
+                    }
+                } header: {
+                    Text("Daily Word Goal")
+                } footer: {
+                    Text("Used by the Words Today widget. To add it, touch and hold your Lock Screen, tap Customize, and choose Grizzly.")
+                }
+            }
+
             Section("TrackBear API Token") {
                 SecureField("API token", text: $tokenText)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($focusedField, equals: .token)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("To get your API key:")
                         .fontWeight(.semibold)
@@ -112,9 +136,30 @@ struct SettingsView: View {
         }
         .warmBackground()
         .navigationTitle("Settings")
+        .toolbar {
+            // The number pad has no return key.
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { focusedField = nil }
+            }
+        }
+        .onChange(of: goalText) {
+            saveGoal()
+        }
         .onAppear {
             tokenText = settings.apiToken
+            let goal = WidgetStore.dailyWordGoal
+            goalText = goal > 0 ? String(goal) : ""
         }
+    }
+
+    /// Digits only, up to six; empty means no goal.
+    private func saveGoal() {
+        let digits = goalText.goalDigits
+        if digits != goalText {
+            goalText = digits
+        }
+        WidgetStore.dailyWordGoal = Int(digits) ?? 0
     }
 
     private func testAndSave() async {
@@ -134,6 +179,8 @@ struct SettingsView: View {
         do {
             try await client.pingWithToken()
             settings.apiToken = trimmedToken
+            // Connecting a real account from inside the demo leaves the demo.
+            settings.isDemoMode = false
             testSucceeded = true
             testResultMessage = "Connected."
         } catch {

@@ -10,6 +10,10 @@ struct GrizzlyApp: App {
             RootView()
                 .environment(settings)
                 .environment(reminderStore)
+                .onChange(of: settings.isConfigured, initial: true) { _, isConfigured in
+                    // Signed out: don't leave someone's word count on the Lock Screen.
+                    if !isConfigured { WidgetStore.clearWords() }
+                }
         }
     }
 }

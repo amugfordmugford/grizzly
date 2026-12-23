@@ -146,6 +146,14 @@ struct TrackBearAPIClient {
         return try await get("tally", queryItems: items)
     }
 
+    /// Word entries dated `startDate` (YYYY-MM-DD) or later.
+    func listWordTallies(since startDate: String) async throws -> [Tally] {
+        try await get("tally", queryItems: [
+            URLQueryItem(name: "measure", value: Measure.word.rawValue),
+            URLQueryItem(name: "startDate", value: startDate)
+        ])
+    }
+
     func createTally(_ body: TallyCreateRequest) async throws -> Tally {
         try await post("tally", body: body)
     }

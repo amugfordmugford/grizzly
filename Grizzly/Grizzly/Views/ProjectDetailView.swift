@@ -4,11 +4,24 @@ struct ProjectDetailView: View {
     @Environment(AppSettingsStore.self) private var settings
     @Environment(WritingDataStore.self) private var dataStore
 
-    let project: Project
+    /// The project as it was when this screen opened. Use `project` for display.
+    private let initialProject: Project
 
     @State private var tallies: [Tally] = []
+    @State private var chosenMeasure: Measure?
+    @State private var isLogging = false
     @State private var isLoading = false
     @State private var lastError: String?
+
+    init(project: Project) {
+        initialProject = project
+    }
+
+    /// The latest copy from the shared store, so totals follow new and deleted
+    /// entries while this screen is open.
+    private var project: Project {
+        dataStore.projects.first { $0.id == initialProject.id } ?? initialProject
+    }
 
     var body: some View {
         List {
@@ -29,6 +42,25 @@ struct ProjectDetailView: View {
                     }
                 }
                 .padding(.vertical, 4)
+            }
+
+            if !tallies.isEmpty {
+                Section("Progress") {
+                    if loggedMeasures.count > 1 {
+                        Picker("Measure", selection: measureBinding) {
+                            ForEach(loggedMeasures) { measure in
+                                Text(measure.displayName).tag(measure)
+                            }
+                        }
+                    }
+                    ProjectProgressChart(
+                        tallies: tallies,
+                        startingBalance: project.startingBalance,
+                        measure: displayedMeasure
+                    )
+                    .frame(height: 180)
+                    .padding(.vertical, 4)
+                }
             }
 
             Section("Totals") {
@@ -72,7 +104,33 @@ struct ProjectDetailView: View {
         }
         .navigationTitle(project.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let url = settings.webURL(forProjectId: project.id) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Link(destination: url) {
+                        Label("Open in TrackBear", systemImage: "safari")
+                    }
+                    .tint(Color.secondary)
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    isLogging = true
+                } label: {
+                    Label("Log Progress", systemImage: "square.and.pencil")
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .sheet(isPresented: $isLogging) {
+            NavigationStack {
+                LogProgressView(project: project, measure: displayedMeasure) {
+                    await load()
+                }
+            }
+        }
         .refreshable {
+            await dataStore.refreshProjects(using: settings)
             await load()
         }
         .task {
@@ -98,6 +156,25 @@ struct ProjectDetailView: View {
         }
     }
 
+    /// Measures with at least one entry, most-used first.
+    private var loggedMeasures: [Measure] {
+        let counts = Dictionary(grouping: tallies, by: \.measure).mapValues(\.count)
+        return Measure.allCases
+            .filter { counts[$0] != nil }
+            .sorted { counts[$0, default: 0] > counts[$1, default: 0] }
+    }
+
+    private var displayedMeasure: Measure {
+        if let chosenMeasure, loggedMeasures.contains(chosenMeasure) {
+            return chosenMeasure
+        }
+        return loggedMeasures.first ?? totalsRows.first?.0 ?? .word
+    }
+
+    private var measureBinding: Binding<Measure> {
+        Binding(get: { displayedMeasure }, set: { chosenMeasure = $0 })
+    }
+
     private var errorBinding: Binding<Bool> {
         Binding(
             get: { lastError != nil },
@@ -107,8 +184,10 @@ struct ProjectDetailView: View {
 
     private func load() async {
         if settings.isDemoMode {
-            let source = dataStore.tallies.isEmpty ? DemoData.tallies : dataStore.tallies
-            tallies = source
+            if !dataStore.hasLoadedTallies {
+                await dataStore.refreshTallies(using: settings)
+            }
+            tallies = dataStore.tallies
                 .filter { $0.workId == project.id }
                 .sorted { $0.date > $1.date }
             return
@@ -130,22 +209,16 @@ struct ProjectDetailView: View {
     private func delete(at offsets: IndexSet) {
         let toDelete = offsets.map { tallies[$0] }
         tallies.remove(atOffsets: offsets)
-        if settings.isDemoMode {
-            for tally in toDelete {
-                dataStore.tallies.removeAll { $0.id == tally.id }
-            }
-            return
-        }
-        guard let client = settings.makeClient() else { return }
         Task {
-            for tally in toDelete {
-                do {
-                    try await client.deleteTally(id: tally.id)
-                } catch {
-                    lastError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            do {
+                for tally in toDelete {
+                    try await dataStore.removeTally(tally, using: settings)
                 }
+            } catch {
+                // Put back anything TrackBear didn't delete, then say why.
+                await load()
+                lastError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             }
-            await dataStore.refreshProjects(using: settings)
         }
     }
 }

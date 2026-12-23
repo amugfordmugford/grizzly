@@ -18,6 +18,9 @@ enum DemoData {
 
     // MARK: Projects
 
+    // Each total is the starting balance plus the sample tallies below, as it
+    // would be on TrackBear, so the progress graph ends on the total.
+
     static var projects: [Project] {
         [
             Project(
@@ -26,7 +29,7 @@ enum DemoData {
                 title: "The Salt Road",
                 description: "A caravan epic across a drowned desert.",
                 phase: "Drafting",
-                startingBalance: MeasureCounts(word: 0, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
+                startingBalance: MeasureCounts(word: 37910, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
                 cover: nil, starred: true, displayOnProfile: true,
                 totals: MeasureCounts(word: 42350, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
                 lastUpdated: day(0)
@@ -37,7 +40,7 @@ enum DemoData {
                 title: "Tidewrack",
                 description: "A coastal murder mystery.",
                 phase: "Revising",
-                startingBalance: MeasureCounts(word: 0, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
+                startingBalance: MeasureCounts(word: 84700, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
                 cover: nil, starred: false, displayOnProfile: true,
                 totals: MeasureCounts(word: 88200, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
                 lastUpdated: day(-2)
@@ -48,7 +51,7 @@ enum DemoData {
                 title: "Short Stories 2026",
                 description: "A collection-in-progress.",
                 phase: "Outlining",
-                startingBalance: MeasureCounts(word: 0, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
+                startingBalance: MeasureCounts(word: 5670, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
                 cover: nil, starred: false, displayOnProfile: false,
                 totals: MeasureCounts(word: 6400, time: nil, page: nil, chapter: nil, scene: nil, line: nil),
                 lastUpdated: day(-10)

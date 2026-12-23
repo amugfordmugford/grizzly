@@ -29,6 +29,17 @@ final class AppSettingsStore {
         isDemoMode || (!apiToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && baseURL != nil)
     }
 
+    /// Where the app's data comes from. When this changes, anything already
+    /// loaded belongs to someone else and has to be thrown away.
+    enum DataSource: Equatable {
+        case demo
+        case account(baseURL: String, token: String)
+    }
+
+    var dataSource: DataSource {
+        isDemoMode ? .demo : .account(baseURL: baseURLString, token: apiToken)
+    }
+
     var baseURL: URL? {
         URL(string: baseURLString.trimmingCharacters(in: .whitespacesAndNewlines))
     }
@@ -37,6 +48,17 @@ final class AppSettingsStore {
         self.baseURLString = UserDefaults.standard.string(forKey: Self.baseURLDefaultsKey) ?? Self.defaultBaseURLString
         self.apiToken = KeychainStore.get(Self.tokenKey) ?? ""
         self.isDemoMode = UserDefaults.standard.bool(forKey: Self.demoModeKey)
+    }
+
+    /// The project's page on the TrackBear website, on the same server as the
+    /// API. Nil in Demo Mode, where the sample projects don't exist online.
+    func webURL(forProjectId id: Int) -> URL? {
+        guard !isDemoMode, let baseURL,
+              var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { return nil }
+        components.path = "/projects/\(id)"
+        components.query = nil
+        components.fragment = nil
+        return components.url
     }
 
     func makeClient() -> TrackBearAPIClient? {

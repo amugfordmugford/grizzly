@@ -5,11 +5,12 @@ A small iOS app for logging your writing progress straight to [TrackBear](https:
 ## Features
 
 - **Log Progress** — pick a project, choose a measure (words, time, pages, chapters, scenes, lines), enter a count, and submit. Supports both "add to total" and "set as new total" updates. Logging a session fires a small confetti celebration.
-- **Projects** — see your TrackBear projects as cards with running totals; tap one for a full totals breakdown and its complete entry history.
-- **History** — everything you've logged, grouped into Today / Yesterday / This Week / Earlier, with swipe-to-delete.
+- **Projects** — see your TrackBear projects as cards with running totals; tap one for a progress graph, a full totals breakdown, and its complete entry history. Log to that project or open it on the TrackBear website from the same screen.
+- **History** (under More) — everything you've logged, grouped into Today / Yesterday / This Week / Earlier, with swipe-to-delete.
 - **Leaderboards** — view boards you're part of, join a new one by code, and see a leaderboard's cumulative-progress chart (scrollable, full-screen in landscape) and ranked standings.
-- **Reminders** — toggle a daily local notification ("This is a gentle reminder to write today!") and pick the time it fires.
-- **Settings** — paste in your TrackBear API token (stored in the Keychain, never in plain text), test the connection, and sign out. Includes step-by-step instructions for getting a token.
+- **Reminders** (under More) — toggle a daily local notification ("This is a gentle reminder to write today!") and pick the time it fires.
+- **Lock Screen widget** — today's words as a gauge against your daily goal (asked for once at first launch, and set in Settings). It resets at midnight and updates when Grizzly is opened or you log or delete an entry.
+- **Settings** (under More) — paste in your TrackBear API token (stored in the Keychain, never in plain text), test the connection, and sign out. Includes step-by-step instructions for getting a token.
 - **Demo Mode** — explore the whole app with sample data, no TrackBear account or token required (also what App Review uses).
 
 See [HELP.md](HELP.md) for the end-user-facing walkthrough of all of this.
@@ -34,11 +35,13 @@ Grizzly/
   Models/                   Codable types matching the TrackBear API
   Networking/               URLSession-based API client + Keychain wrapper
   Views/
-    LogProgressView, ProjectsView, ProjectDetailView, HistoryView
+    LogProgressView, ProjectsView, ProjectDetailView, ProjectProgressChart, HistoryView
     LeaderboardsView, LeaderboardDetailView, LeaderboardChartView, JoinLeaderboardView
-    SettingsView, ReminderView, ConfettiView, ViewModifiers (shared styling: glass cards,
+    MoreView, DailyGoalPromptView, SettingsView, ReminderView, ConfettiView, ViewModifiers (shared styling: glass cards,
     accent-edge cards, the warm background wash, stat numbers, color palette)
 ```
+
+The project has two targets. `Grizzly/GrizzlyWidget/` is the widget extension, and `Grizzly/Shared/` holds code compiled into both. They share data through the App Group `group.ToastPhysics.Grizzly`: recent word counts and the daily goal, never the API token.
 
 ## API notes
 
