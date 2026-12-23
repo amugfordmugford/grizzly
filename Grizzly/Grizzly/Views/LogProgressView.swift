@@ -15,7 +15,8 @@ struct LogProgressView: View {
     @State private var countText = ""
     @State private var date = Date()
     @State private var note = ""
-    @State private var setTotal = false
+    /// Remembered between logs and launches, and shared by the tab and the sheet.
+    @AppStorage("log-as-new-total") private var setTotal = false
     @State private var isSubmitting = false
     @State private var resultMessage: String?
     @State private var resultSucceeded = false

@@ -31,7 +31,7 @@ The **Log** tab is for quickly recording a writing session:
 
 - **Project** — pick which TrackBear project you're logging progress for.
 - **Measure** — words, time, pages, chapters, scenes, or lines.
-- The count field — how much you're adding. Toggle **"This is my new total, not an addition"** if you'd rather set an absolute total instead of adding to your existing one (useful if you're catching up on progress you tracked elsewhere).
+- The count field — how much you're adding. Toggle **"This is my new total, not an addition"** if you'd rather set an absolute total instead of adding to your existing one (useful if you're catching up on progress you tracked elsewhere). Grizzly remembers this setting until you change it.
 - **Date** — defaults to today, but you can log for a past day too.
 - **Note** — optional, for context on the entry.
 
