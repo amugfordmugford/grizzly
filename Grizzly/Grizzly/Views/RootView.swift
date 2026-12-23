@@ -34,26 +34,15 @@ private struct MainTabView: View {
                 }
                 .id(dataID)
             }
-            Tab("History", systemImage: "clock.arrow.circlepath") {
-                NavigationStack {
-                    HistoryView()
-                }
-                .id(dataID)
-            }
             Tab("Leaderboards", systemImage: "trophy") {
                 NavigationStack {
                     LeaderboardsView()
                 }
                 .id(dataID)
             }
-            Tab("Reminders", systemImage: "bell.badge") {
+            Tab("More", systemImage: "ellipsis") {
                 NavigationStack {
-                    ReminderView()
-                }
-            }
-            Tab("Settings", systemImage: "gearshape") {
-                NavigationStack {
-                    SettingsView()
+                    MoreView()
                 }
             }
         }
@@ -67,7 +56,9 @@ private struct MainTabView: View {
 
     /// Changes with the store, so the data tabs start over (selected project,
     /// open screens) instead of holding on to the previous account's items.
-    /// Settings isn't included: it needs to keep showing its connection result.
+    /// More isn't included: Settings, inside it, needs to keep showing its
+    /// connection result. History is there too, but it's always reopened after
+    /// a change made in Settings.
     private var dataID: ObjectIdentifier {
         ObjectIdentifier(dataStore)
     }

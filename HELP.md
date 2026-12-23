@@ -6,7 +6,7 @@ Grizzly is a companion app for [TrackBear](https://trackbear.app) — it lets yo
 
 Grizzly doesn't have its own account system. It connects directly to your existing TrackBear account using an **API key**.
 
-No account yet, or just want to look around first? Tap **Try the Demo** on the setup screen to explore every tab with sample data — no token required. You can exit the demo and connect your real account at any time from Settings.
+No account yet, or just want to look around first? Tap **Try the Demo** on the setup screen to explore every tab with sample data — no token required. You can exit the demo and connect your real account at any time from **More > Settings**.
 
 ### Getting your API key
 
@@ -16,7 +16,7 @@ No account yet, or just want to look around first? Tap **Try the Demo** on the s
 4. Give your key a name, and choose how long it should stay valid. If it expires, you'll need to create a new one to keep Grizzly connected.
 5. Tap **Create**.
 6. Copy the API key it shows you — it usually starts with `tb.`
-7. Open Grizzly, paste the key into the **API Token** field on the Settings tab (or the setup screen on first launch).
+7. Open Grizzly, paste the key into the **API Token** field in **More > Settings** (or the setup screen on first launch).
 8. Tap **Connect** (or **Test Connection & Save**). You should see a green checkmark that says "Connected."
 
 Your key is stored securely in the device Keychain — it's never sent anywhere except directly to TrackBear.
@@ -50,6 +50,8 @@ Pull down to refresh.
 
 ## History
 
+Find this under **More**.
+
 Every entry you've logged, grouped into **Today**, **Yesterday**, **This Week**, and **Earlier**. Swipe left on an entry to delete it.
 
 ## Leaderboards
@@ -64,6 +66,8 @@ Shows leaderboards you're already part of.
 
 ## Reminders
 
+Find this under **More**.
+
 Get a daily nudge to write.
 
 - Turn on **Daily writing reminder** and pick a time with **Remind me at**.
@@ -73,13 +77,15 @@ Get a daily nudge to write.
 
 ## Settings
 
+Find this under **More**.
+
 - Update or replace your API key here at any time.
 - **Sign Out** removes your key from this device (you'll need to paste it back in to reconnect).
 
 ## Troubleshooting
 
 **"Add your TrackBear API token in Settings first."**
-You haven't entered a key yet, or it was removed. Go to Settings and follow the steps above.
+You haven't entered a key yet, or it was removed. Go to **More > Settings** and follow the steps above.
 
 **Connecting fails / no green checkmark.**
 Double-check you copied the whole key (it should start with `tb.`), and that it hasn't expired — expired keys need to be replaced with a new one from TrackBear.
