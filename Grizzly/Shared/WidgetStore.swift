@@ -6,18 +6,21 @@ import WidgetKit
 /// token is never put here.
 enum WidgetStore {
     static let wordsTodayKind = "WordsToday"
-    static let dailyWordGoalKey = "daily-word-goal"
+    private static let dailyWordGoalKey = "daily-word-goal"
 
     private static let appGroup = "group.ToastPhysics.Grizzly"
     private static let wordsByDayKey = "words-by-day"
 
-    static var defaults: UserDefaults {
-        UserDefaults(suiteName: appGroup) ?? .standard
-    }
+    private static let defaults = UserDefaults(suiteName: appGroup) ?? .standard
 
     /// Zero means no goal is set.
     static var dailyWordGoal: Int {
-        max(0, defaults.integer(forKey: dailyWordGoalKey))
+        get { max(0, defaults.integer(forKey: dailyWordGoalKey)) }
+        set {
+            guard newValue != dailyWordGoal else { return }
+            defaults.set(newValue, forKey: dailyWordGoalKey)
+            reloadWidgets()
+        }
     }
 
     /// Counts are stored per day, not as a single "today" number, so the

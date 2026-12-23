@@ -4,9 +4,14 @@ struct SettingsView: View {
     @Environment(AppSettingsStore.self) private var settings
     var isOnboarding = false
 
-    @AppStorage(WidgetStore.dailyWordGoalKey, store: WidgetStore.defaults) private var dailyWordGoal = 0
-    @FocusState private var isGoalFocused: Bool
+    private enum Field {
+        case goal, token
+    }
 
+    @FocusState private var focusedField: Field?
+    /// What's typed in the goal field. Kept apart from the saved goal, so
+    /// saving on every digit can't interfere with typing.
+    @State private var goalText = ""
     @State private var tokenText = ""
     @State private var isTesting = false
     @State private var testResultMessage: String?
@@ -39,10 +44,10 @@ struct SettingsView: View {
             if !isOnboarding {
                 Section {
                     LabeledContent("Words per day") {
-                        TextField("Not set", text: goalText)
+                        TextField("Not set", text: $goalText)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
-                            .focused($isGoalFocused)
+                            .focused($focusedField, equals: .goal)
                     }
                 } header: {
                     Text("Daily Word Goal")
@@ -55,6 +60,7 @@ struct SettingsView: View {
                 SecureField("API token", text: $tokenText)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($focusedField, equals: .token)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("To get your API key:")
                         .fontWeight(.semibold)
@@ -133,26 +139,27 @@ struct SettingsView: View {
         .toolbar {
             // The number pad has no return key.
             ToolbarItemGroup(placement: .keyboard) {
-                if isGoalFocused {
-                    Spacer()
-                    Button("Done") { isGoalFocused = false }
-                }
+                Spacer()
+                Button("Done") { focusedField = nil }
             }
         }
-        .onChange(of: dailyWordGoal) {
-            WidgetStore.reloadWidgets()
+        .onChange(of: goalText) {
+            saveGoal()
         }
         .onAppear {
             tokenText = settings.apiToken
+            let goal = WidgetStore.dailyWordGoal
+            goalText = goal > 0 ? String(goal) : ""
         }
     }
 
     /// Digits only, up to six; empty means no goal.
-    private var goalText: Binding<String> {
-        Binding(
-            get: { dailyWordGoal > 0 ? String(dailyWordGoal) : "" },
-            set: { dailyWordGoal = Int($0.filter(\.isNumber).prefix(6)) ?? 0 }
-        )
+    private func saveGoal() {
+        let digits = String(goalText.filter { ("0"..."9").contains($0) }.prefix(6))
+        if digits != goalText {
+            goalText = digits
+        }
+        WidgetStore.dailyWordGoal = Int(digits) ?? 0
     }
 
     private func testAndSave() async {
